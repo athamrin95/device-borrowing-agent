@@ -36,10 +36,11 @@ Rename the file `.env.example` to `.env` and fill in OPENROUTER_API_KEY with you
 You may change the AI model with a different one that's available in OpenRouter by changing the value of OPENROUTER_MODEL<br>
 Currently the only accepted AGEN value in `.env` is `langchain` and `langgraph`<br>
 The `langgraph` flow is described below:<br>
-START -> call_model -> (is there a tool call?) -> request_confirmation -> run_tools -> call_model -> ... <br>
-                               |                                                                         <br>
-                               no -> END                                                                 <br>
-
+```text
+START -> call_model -> (is there a tool call?) -> request_confirmation -> run_tools -> call_model -> ...
+                               |
+                               no -> END
+```
 
 Changelog:<br>
 - Version 4<br>
