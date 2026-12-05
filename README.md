@@ -37,8 +37,8 @@ You may change the AI model with a different one that's available in OpenRouter 
 Currently the only accepted AGEN value in `.env` is `langchain` and `langgraph`<br>
 The `langgraph` flow is described below:<br>
 START -> call_model -> (is there a tool call?) -> request_confirmation -> run_tools -> call_model -> ... <br>
-                               |<br>
-                               no -> END<br>
+                               |                                                                         <br>
+                               no -> END                                                                 <br>
 
 
 Changelog:<br>
