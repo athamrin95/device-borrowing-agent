@@ -6,12 +6,13 @@ import pytest
 import asisten_app
 
 
-class FakeBorrowAgent:
-    scripted_responses: list[dict[str, Any]] = []
-    chat_calls: list[dict[str, str]] = []
-    confirmation_calls: list[dict[str, Any]] = []
-    # Tracks active interrupts per session_id: {session_id: {interrupt_id: interrupt_dict}}
-    pending_interrupts: dict[str, dict[str, dict[str, Any]]] = {}   
+class FakeLangChainBorrowAgent:
+    def __init__(self) -> None:
+        self.scripted_responses: list[dict[str, Any]] = []
+        self.chat_calls: list[dict[str, str]] = []
+        self.confirmation_calls: list[dict[str, Any]] = []
+        # Tracks active interrupts per session_id: {session_id: {interrupt_id: interrupt_dict}}
+        self.pending_interrupts: dict[str, dict[str, dict[str, Any]]] = {}   
 
     def queue_response(self, response: dict[str, Any]) -> None:
         self.scripted_responses.append(response)
@@ -59,18 +60,18 @@ class FakeBorrowAgent:
 
 
 @pytest.fixture()
-def fake_agent() -> FakeBorrowAgent:
-    return FakeBorrowAgent()
+def fake_agent() -> FakeLangChainBorrowAgent:
+    return FakeLangChainBorrowAgent()
 
 
 @pytest.fixture()
-def client(fake_agent: FakeBorrowAgent) -> TestClient:
+def client(fake_agent: FakeLangChainBorrowAgent) -> TestClient:
     """Build FastAPI app wired to FakeBorrowAgent so /chat and /konfirmasi test HTTP contracts."""
 
-    def fake_chat(agent: FakeBorrowAgent, session_id: str, query: str) -> dict[str, Any]:
+    def fake_chat(agent: FakeLangChainBorrowAgent, session_id: str, query: str) -> dict[str, Any]:
         return agent.run_chat(session_id, query)
 
-    def fake_confirmation(agent: FakeBorrowAgent, session_id: str, interrupt_id: str, approved: bool) -> dict[str, Any] | None:
+    def fake_confirmation(agent: FakeLangChainBorrowAgent, session_id: str, interrupt_id: str, approved: bool) -> dict[str, Any] | None:
         return agent.run_confirmation(session_id, interrupt_id, approved)
 
     app = asisten_app.build_app(fake_agent, fake_chat, fake_confirmation)
@@ -78,7 +79,7 @@ def client(fake_agent: FakeBorrowAgent) -> TestClient:
         yield test_client
 
 
-def test_borrow_a_device_chat_interrupt_and_approve_via_konfirmasi(client: TestClient, fake_agent: FakeBorrowAgent) -> None:
+def test_borrow_a_device_chat_interrupt_and_approve_via_konfirmasi(client: TestClient, fake_agent: FakeLangChainBorrowAgent) -> None:
     """
     1. POST /chat triggers borrow_a_device interrupt and returns confirmation payload.
     2. POST /konfirmasi with confirmation=True completes the borrow and returns final answer.
@@ -147,7 +148,7 @@ def test_borrow_a_device_chat_interrupt_and_approve_via_konfirmasi(client: TestC
     ]
 
 
-def test_borrow_a_device_chat_interrupt_and_reject_via_konfirmasi(client: TestClient, fake_agent: FakeBorrowAgent) -> None:
+def test_borrow_a_device_chat_interrupt_and_reject_via_konfirmasi(client: TestClient, fake_agent: FakeLangChainBorrowAgent) -> None:
     """
     1. POST /chat triggers borrow_a_device interrupt.
     2. POST /konfirmasi with confirmation=False rejects the borrow cleanly.

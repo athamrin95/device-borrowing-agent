@@ -1,4 +1,4 @@
-This project showcases the ChatOpenAI class (LangChain integration wrapper for OpenAI's chat models).<br>
+This project showcases the usage of LangChain and LangGraph in creating an AI-chatting script and a webserver equivalent using API endpoints.<br>
 
 `cek_model.py`:<br>
 This script simply checks if the code is working properly by sending/invoking a question to the AI and receiving a proper response from it.<br>
@@ -34,10 +34,17 @@ This project has been tested with Python 3.12<br>
 Dependencies required can be found in the file `requirements.txt`<br>
 Rename the file `.env.example` to `.env` and fill in OPENROUTER_API_KEY with your actual api key<br>
 You may change the AI model with a different one that's available in OpenRouter by changing the value of OPENROUTER_MODEL<br>
-Currently the only accepted AGEN value in `.env` is `langchain`<br>
+Currently the only accepted AGEN value in `.env` is `langchain` and `langgraph`<br>
+The `langgraph` flow is described below:<br>
+START -> call_model -> (is there a tool call?) -> request_confirmation -> run_tools -> call_model -> ... <br>
+                               |<br>
+                               no -> END<br>
 
 
 Changelog:<br>
+- Version 4<br>
+Added the option to use `langgraph` for the `AGEN` field in `env.example`.<br>
+
 - Version 3<br>
 Added a webserver variant for `asisten.py` called `asisten_app.py`.<br>
 The script `asisten.app.py` is created to be as agent/framework neutral as possible, with other framework designed to be slotted in such as `agen_langchain.py`.<br>

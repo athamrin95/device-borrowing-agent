@@ -26,6 +26,47 @@ def check_env(api_key:str, base_url:str, model:str) -> str | None:
     else:
         return None
 
+def create_agent_langchain_openai_openrouter() -> Any:
+    load_dotenv()
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    base_url = os.getenv("OPENROUTER_BASE_URL")
+    model_name = os.getenv("OPENAI_MODEL")
+
+    env_error = check_env(api_key, base_url, model_name)
+    if env_error:
+        raise RuntimeError(env_error)
+
+    model = ChatOpenAI(
+        model=model_name,
+        openai_api_key=api_key,
+        base_url=base_url,
+    )
+    system_prompt = f"""
+    Today's date is {datetime.now().date()}
+    Give your answer in Bahasa Indonesia.
+    Only use the tool to find devices potentially stored in the database, not for every one of the user's query.
+    Present your findings from the tools as-is, do not invent non-existent results.
+    If nothing is found from using the tools, then simply inform the user that whatever they are requesting for is not found.
+    """
+    return create_agent(
+        model=model,
+        tools=ALL_TOOLS,
+        system_prompt=system_prompt,
+        middleware=[
+            trim_messages,
+            HumanInTheLoopMiddleware(
+                interrupt_on={
+                    "borrow_a_device": {
+                        "allowed_decisions": ["approve", "reject"],
+                        "when": check_borrow_conditions,
+                    },
+                },
+                interrupt_mode="per_call",
+            ),
+        ],
+        checkpointer=InMemorySaver(),
+    )
+
 @before_model
 def trim_messages(state: AgentState, runtime: Runtime) -> dict | None:
     """Keep only the last few rounds of messages as stated in MAX_MESSAGE_ROUND to fit context window."""
@@ -81,6 +122,9 @@ def run_chat(agent: Any, session_id: str, query: str) -> dict:
     }
 
 def run_confirmation(agent: Any, session_id: str, interrupt_id: str, approved: bool,) -> dict:
+    if interrupt_id is None or not interrupt_id:
+        return {"error": "Empty interrupt_id!"}
+
     config: RunnableConfig = {"configurable": {"thread_id": session_id}, "recursion_limit": RECURSION_LIMIT}
     # Check if interrupt exist given the interrupt id
     state = agent.get_state(config)
@@ -124,45 +168,3 @@ def run_confirmation(agent: Any, session_id: str, interrupt_id: str, approved: b
         "answer": response.value["messages"][-1].text if response.value["messages"][-1].text != "" else None,
         "confirmation": interrupt_list if interrupt_list else None,
     }
-
-
-def create_agent_langchain_openai_openrouter() -> Any:
-    load_dotenv()
-    api_key = os.getenv("OPENROUTER_API_KEY")
-    base_url = os.getenv("OPENROUTER_BASE_URL")
-    model_name = os.getenv("OPENAI_MODEL")
-
-    env_error = check_env(api_key, base_url, model_name)
-    if env_error:
-        raise RuntimeError(env_error)
-
-    model = ChatOpenAI(
-        model=model_name,
-        openai_api_key=api_key,
-        base_url=base_url,
-    )
-    system_prompt = f"""
-    Today's date is {datetime.now().date()}
-    Give your answer in Bahasa Indonesia.
-    Only use the tool to find devices potentially stored in the database, not for every one of the user's query.
-    Present your findings from the tools as-is, do not invent non-existent results.
-    If nothing is found from using the tools, then simply inform the user that whatever they are requesting for is not found.
-    """
-    return create_agent(
-        model=model,
-        tools=ALL_TOOLS,
-        system_prompt=system_prompt,
-        middleware=[
-            trim_messages,
-            HumanInTheLoopMiddleware(
-                interrupt_on={
-                    "borrow_a_device": {
-                        "allowed_decisions": ["approve", "reject"],
-                        "when": check_borrow_conditions,
-                    },
-                },
-                interrupt_mode="per_call",
-            ),
-        ],
-        checkpointer=InMemorySaver(),
-    )

@@ -5,8 +5,8 @@ from typing import Any
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from agen_langchain import create_agent_langchain_openai_openrouter, run_chat, run_confirmation
 import agen_langchain
+import agen_langgraph
 from aturan import DB_PATH, DEVICES
 from penyimpanan import get_records, setup_table
 
@@ -17,7 +17,7 @@ class ChatPayload(BaseModel):
 
 class ConfirmationPayload(BaseModel):
     session_id: str
-    interrupt_id: str
+    interrupt_id: str | None = None
     confirmation: bool
 
 def build_app_from_env() -> FastAPI:
@@ -32,6 +32,10 @@ def build_app_from_env() -> FastAPI:
         agent = agen_langchain.create_agent_langchain_openai_openrouter()
         chat_runner = agen_langchain.run_chat
         confirmation_runner = agen_langchain.run_confirmation
+    elif agent_string == "langgraph":
+        agent = agen_langgraph.create_agent_langgraph_openai_openrouter()
+        chat_runner = agen_langgraph.run_chat
+        confirmation_runner = agen_langgraph.run_confirmation
     else:
         raise ValueError(f"Unsupported AGEN value: {agent_env}.")
 
@@ -83,20 +87,21 @@ def build_app(agent: Any, chat_runner: Any, confirmation_runner: Any) -> FastAPI
     @app.post("/konfirmasi")
     def confirmation(payload: ConfirmationPayload):
         clean_session_id = payload.session_id.strip()
-        clean_interrupt_id = payload.interrupt_id.strip()
+        clean_interrupt_id = payload.interrupt_id.strip() if payload.interrupt_id is not None else None
         clean_confirmation = payload.confirmation
         if not clean_session_id:
             raise HTTPException(status_code=400, detail="Empty session_id!")
-        if not clean_interrupt_id:
-            raise HTTPException(status_code=400, detail="Empty interrupt_id!")
         if not isinstance(clean_confirmation, bool):
             raise HTTPException(status_code=400, detail="Confirmation must be true or false!")
 
         result = app.state.run_confirmation(app.state.agent, clean_session_id, clean_interrupt_id, clean_confirmation)
         if result is None:
             raise HTTPException(status_code=404, detail="Interrupt not found!")
-        if "error" in result and "Exception error" in result.get("error"):
-            raise HTTPException(status_code=502, detail="Encountered errors from the AI agent side!")
+        if "error" in result:
+            if "Empty interrupt_id!" in result.get("error"):
+                raise HTTPException(status_code=400, detail="Empty interrupt_id!")
+            if "Exception error" in result.get("error"):
+                raise HTTPException(status_code=502, detail="Encountered errors from the AI agent side!")
         return result
 
     return app
