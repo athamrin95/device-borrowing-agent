@@ -21,7 +21,7 @@ class ConfirmationPayload(BaseModel):
     confirmation: bool
 
 def build_app_from_env() -> FastAPI:
-    """Factory function for `uvicorn asisten_app:buat_app_dari_env --factory --reload`."""
+    """Factory function for `uvicorn asisten_app:build_app_from_env --factory --reload`."""
     load_dotenv()
     agent_env = os.getenv("AGEN", "")
     if not agent_env.strip():
