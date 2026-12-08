@@ -126,20 +126,12 @@ def create_agent_langgraph_openai_openrouter() -> Any:
                 result = {"error": "Tool name not recognized!"}
                 
             if result:
-                if "error" in result:
-                    tool_message = ToolMessage(
-                        content = json.dumps(result),
-                        tool_call_id = entry["id"],
-                        name = entry["name"],
-                        status = "error"
-                    )
-                else:
-                    tool_message = ToolMessage(
-                        content = json.dumps(result),
-                        tool_call_id = entry["id"],
-                        name = entry["name"],
-                        status = "success"
-                    )
+                tool_message = ToolMessage(
+                    content = json.dumps(result),
+                    tool_call_id = entry["id"],
+                    name = entry["name"],
+                    status = "error" if "error" in result else "success"
+                )
                 message_list.append(tool_message)
         return {"messages": message_list}
                         
