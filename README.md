@@ -34,7 +34,7 @@ This project has been tested with Python 3.12<br>
 Dependencies required can be found in the file `requirements.txt`<br>
 Rename the file `.env.example` to `.env` and fill in OPENROUTER_API_KEY with your actual api key<br>
 You may change the AI model with a different one that's available in OpenRouter by changing the value of OPENROUTER_MODEL<br>
-Currently the only accepted AGEN value in `.env` is `langchain` and `langgraph`<br>
+Currently the only accepted AGEN value in `.env` is `langchain`, `langgraph`, or `native` (OpenAI sdk)<br>
 The `langgraph` flow is described below:<br>
 ```text
 START -> call_model -> (is there a tool call?) -> request_confirmation -> run_tools -> call_model -> ...
@@ -44,6 +44,9 @@ START -> call_model -> (is there a tool call?) -> request_confirmation -> run_to
 
 
 Changelog:<br>
+- Version 5<br>
+Added the option to use `native` (OpenAI sdk) for the `AGEN` field in `env.example`.<br>
+
 - Version 4<br>
 Added the option to use `langgraph` for the `AGEN` field in `env.example`.<br>
 

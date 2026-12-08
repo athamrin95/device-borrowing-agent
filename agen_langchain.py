@@ -19,6 +19,7 @@ from tools import ALL_TOOLS, check_borrow_conditions
 MAX_MESSAGE_ROUND = 6 # How many previous rounds of user queries -> agent response you want to keep.
 RECURSION_LIMIT = 10 # Amount of time agent can keep invoking tool calls repeatedly
 
+
 def check_env(api_key:str, base_url:str, model:str) -> str | None:
     """Returns None if .env is loaded properly and the necessary properties are present."""
     if any(value is None or value == "" for value in(api_key, base_url, model)):
@@ -47,6 +48,7 @@ def create_agent_langchain_openai_openrouter() -> Any:
     Only use the tool to find devices potentially stored in the database, not for every one of the user's query.
     Present your findings from the tools as-is, do not invent non-existent results.
     If nothing is found from using the tools, then simply inform the user that whatever they are requesting for is not found.
+    You are only allowed to request borrow_a_device tool once per tool call (no multiple borrow_a_device all at once) 
     """
     return create_agent(
         model=model,

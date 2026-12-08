@@ -13,8 +13,10 @@ from langgraph.errors import GraphRecursionError
 from aturan import periksa_argumen_pinjam
 from tools import ALL_TOOLS, borrow_a_device, find_borrowed_devices, find_existing_devices
 
+
 MAX_MESSAGE_ROUND = 3 # How many previous rounds of user queries -> agent response you want to keep.
 RECURSION_LIMIT = 10 # Amount of time agent can keep invoking tool calls repeatedly
+
 
 def check_env(api_key:str, base_url:str, model:str) -> str | None:
     """Returns None if .env is loaded properly and the necessary properties are present."""

@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import agen_langchain
 import agen_langgraph
+import agen_native
 from aturan import DB_PATH, DEVICES
 from penyimpanan import get_records, setup_table
 
@@ -36,6 +37,10 @@ def build_app_from_env() -> FastAPI:
         agent = agen_langgraph.create_agent_langgraph_openai_openrouter()
         chat_runner = agen_langgraph.run_chat
         confirmation_runner = agen_langgraph.run_confirmation
+    elif agent_string == "native":
+        agent = agen_native.create_agent_native_openai_openrouter()
+        chat_runner = agen_native.run_chat
+        confirmation_runner = agen_native.run_confirmation
     else:
         raise ValueError(f"Unsupported AGEN value: {agent_env}.")
 
