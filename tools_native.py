@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import json
 from aturan import DB_PATH, cari_perangkat, periksa_argumen_pinjam
 from penyimpanan import get_records, insert_record
 
@@ -104,6 +105,48 @@ def pinjam(code:str, name:str, date:str, duration:int) -> dict:
         return{"error": f"There is a conflicting schedule for {code} for the selected date {start_date_str} to {end_date_str}."}
 
     return result
+
+def tool_confirmation_checker(tool_name:str, args:str) -> bool:
+    """Return True if there is a confirmation/human approval needed"""
+    try:
+        args_dict = json.loads(args)
+    except json.JSONDecodeError:
+        return {"error": "The given argument is not JSON"}
+    
+    if tool_name == "find_borrowed_devices":
+        arg_device = args_dict.get("device_code_name", "")
+        arg_borrower = args_dict.get("borrower_name", "")
+        arg_start = args_dict.get("start_date", "")
+        arg_borrow = args_dict.get("borrow_duration_in_days", 0)
+        result = periksa_argumen_pinjam(arg_device, arg_borrower, arg_start, arg_borrow)
+        if result is None:
+            return True
+
+    return False
+
+def tool_finder(tool_name:str, args:str):
+    try:
+        args_dict = json.loads(args)
+    except json.JSONDecodeError:
+        return {"error": "The given argument is not JSON"}
+
+    if tool_name == "find_existing_devices":
+        arg = args_dict.get("text", "")
+        return find_existing_devices(arg)
+
+    elif tool_name == "find_borrowed_devices":
+        arg = args_dict.get("date_string","")
+        return find_borrowed_devices(arg)
+
+    elif tool_name == "borrow_a_device":
+        arg_device = args_dict.get("device_code_name", "")
+        arg_borrower = args_dict.get("borrower_name", "")
+        arg_start = args_dict.get("start_date", "")
+        arg_borrow = args_dict.get("borrow_duration_in_days", 0)
+        return borrow_a_device(arg_device, arg_borrower, arg_start, arg_borrow)
+    
+    else:
+        return {"error": f"Tool `{tool_name}` does not exist."}
 
 
 ALL_TOOLS = [find_existing_devices, find_borrowed_devices, borrow_a_device]

@@ -108,7 +108,7 @@ def run_chat(agent: Any, session_id: str, query: str) -> dict:
         )
     except GraphRecursionError:
         return {
-            "answer": "Sorry but the query is too complex for us to process all at once. Please simplify your query.",
+            "answer": "Sorry but your query is too complex for us to process all at once. Please simplify the query.",
             "confirmation": None,
         }
     except Exception as e:
