@@ -64,18 +64,18 @@ def run_chat(agent: Any, session_id: str, query: str) -> dict:
     global ALL_MESSAGES
     this_messages = list(ALL_MESSAGES.get(session_id, []))
 
-    # We should substitute below to check if the last message is a tool-call or something like that (which signifies an interruption)
-    """
-    # Check if interrupt exist before doing anything else
-    state = agent.get_state(config)
-    if state is not None:
-        interrupt_list = []
-        for task in state.tasks:
-            for interrupt in task.interrupts:
-                interrupt_list.append(interrupt.value)
-        if interrupt_list:
-            return {"answer": None, "confirmation": interrupt_list}
-    """ 
+    # Check if the last message is a function_call (we assume that the operation was previously interrupted)
+    for item in this_messages[-1]:
+        # To make things simpler for now, we are only expecting one tool per function call
+        if item.type == "function_call":
+            return {
+                "answer": None,
+                "confirmation": {
+                    "interrupt_id": item.call_id,
+                    "tool_name": item.name,
+                },
+            }
+    
     this_messages = trim_messages(this_messages)
     try:
         this_messages.append({"role": "user", "content": query})
