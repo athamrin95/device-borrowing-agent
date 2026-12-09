@@ -112,8 +112,8 @@ def tool_confirmation_checker(tool_name:str, args:str) -> bool:
         args_dict = json.loads(args)
     except json.JSONDecodeError:
         return {"error": "The given argument is not JSON"}
-    
-    if tool_name == "find_borrowed_devices":
+
+    if tool_name == "borrow_a_device":
         arg_device = args_dict.get("device_code_name", "")
         arg_borrower = args_dict.get("borrower_name", "")
         arg_start = args_dict.get("start_date", "")
@@ -147,6 +147,3 @@ def tool_finder(tool_name:str, args:str):
     
     else:
         return {"error": f"Tool `{tool_name}` does not exist."}
-
-
-ALL_TOOLS = [find_existing_devices, find_borrowed_devices, borrow_a_device]
