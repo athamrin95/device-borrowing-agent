@@ -1,4 +1,4 @@
-This project showcases the usage of LangChain and LangGraph in creating an AI-chatting script and a webserver equivalent using API endpoints.<br>
+This project showcases the usage of LangChain, LangGraph, and OpenAI SDK in creating an AI-chatting script and a webserver equivalent using API endpoints.<br>
 
 `cek_model.py`:<br>
 This script simply checks if the code is working properly by sending/invoking a question to the AI and receiving a proper response from it.<br>
@@ -25,7 +25,7 @@ Current available endpoints:<br>
 - `/peminjaman`: Returns the record of all borrowed item stored in `peminjaman.db`.<br>
 - `/chat`: Send a POST request to interact with the agent.<br>
 - `/konfirmasi`: Send a POST request to approve or reject the final confirmation to some specific query that the user may ask in `/chat`.
-Currently, the only interaction required this sort of confirmation is if the user queries a request to borrow a device officially so that a record
+Currently, the only interaction that require this sort of confirmation is if the user queries a request to borrow a device officially so that a record
 will be recorded in `peminjaman.db`.<br> 
 
 
@@ -34,7 +34,7 @@ This project has been tested with Python 3.12<br>
 Dependencies required can be found in the file `requirements.txt`<br>
 Rename the file `.env.example` to `.env` and fill in OPENROUTER_API_KEY with your actual api key<br>
 You may change the AI model with a different one that's available in OpenRouter by changing the value of OPENROUTER_MODEL<br>
-Currently the only accepted AGEN value in `.env` is `langchain`, `langgraph`, or `native` (OpenAI sdk)<br>
+Currently the only accepted AGEN value in `.env` is `langchain`, `langgraph`, or `native` (OpenAI SDK)<br>
 The `langgraph` flow is described below:<br>
 ```text
 START -> call_model -> (is there a tool call?) -> request_confirmation -> run_tools -> call_model -> ...
@@ -45,7 +45,7 @@ START -> call_model -> (is there a tool call?) -> request_confirmation -> run_to
 
 Changelog:<br>
 - Version 5<br>
-Added the option to use `native` (OpenAI sdk) for the `AGEN` field in `env.example`.<br>
+Added the option to use `native` (OpenAI SDK) for the `AGEN` field in `env.example`.<br>
 
 - Version 4<br>
 Added the option to use `langgraph` for the `AGEN` field in `env.example`.<br>
