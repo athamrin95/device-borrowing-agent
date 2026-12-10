@@ -1,7 +1,13 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import aturan
 
+
+DEVICES = [
+    {"code":"LP-01", "name":"Laptop 14 inch", "type":"laptop"},
+    {"code":"LP-02", "name":"Laptop 14 inch", "type":"laptop"},
+    {"code":"PR-01", "name":"Projector", "type":"projector"},
+    {"code":"CM-01", "name":"Camera", "type":"camera"},
+]
 
 class IsiCatatan(BaseModel):
     isi: str
@@ -14,7 +20,7 @@ catatan = []
 
 @app.get("/perangkat")
 def daftar():
-    return aturan.DEVICES
+    return DEVICES
 
 @app.get("/sapaan")
 def sapaan(nama: str = "tamu"):

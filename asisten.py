@@ -1,3 +1,4 @@
+from datetime import datetime
 import os
 import sys
 from typing import Any
@@ -16,14 +17,14 @@ from penyimpanan import setup_table
 from tools import ALL_TOOLS
 
 
-MAX_MESSAGE_ROUND = 6 # How many rounds of user queries -> answer response from the agent you want to keep
+MAX_MESSAGE_ROUND = 3 # How many rounds of user queries -> answer response from the agent you want to keep
 MESSAGE_LEN_LIST = []
 PREV_MESSAGE_LEN = 0
 
 def check_env(api_key:str, base_url:str, model:str) -> str:
     """Returns None if .env is loaded properly and the necessary properties are present."""
     if any(value is None or value == "" for value in(api_key, base_url, model)):
-        return "OPENAI_API_KEY, OPENAI_BASE_URL, and/or OPENAI_MODEL is missing or cannot be read from your .env file. Exiting..."
+        return "OPENROUTER_API_KEY, OPENROUTER_BASE_URL, and/or OPENAI_MODEL is missing or cannot be read from your .env file. Exiting..."
     else:
         return None
 
@@ -60,7 +61,7 @@ def trim_messages(state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
 def main() -> None:
     # Load the .env properties first
     load_dotenv()
-    result = check_env(os.getenv("OPENAI_API_KEY"), os.getenv("OPENAI_BASE_URL"), os.getenv("OPENAI_MODEL"))
+    result = check_env(os.getenv("OPENROUTER_API_KEY"), os.getenv("OPENROUTER_BASE_URL"), os.getenv("OPENAI_MODEL"))
     if result:
         print(result)
         sys.exit(1)
@@ -68,11 +69,12 @@ def main() -> None:
     # Specify the model and create the agent
     model = ChatOpenAI(
         model=os.getenv("OPENAI_MODEL"),
-        openai_api_key=os.getenv("OPENAI_API_KEY"),
-        base_url=os.getenv("OPENAI_BASE_URL"),
+        openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+        base_url=os.getenv("OPENROUTER_BASE_URL"),
         use_responses_api=True
     )
-    system_prompt = """
+    system_prompt = f"""
+    Today's date is {datetime.now().date()}
     Give your answer in Bahasa Indonesia.
     Only use the tool to find devices potentially stored in the database, not for every one of the user's query.
     Present your findings from the tools as-is, do not invent non-existent results.
